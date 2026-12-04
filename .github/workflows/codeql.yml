@@ -11,15 +11,25 @@ on:
     # Weekly, Mondays at 07:00 UTC
     - cron: "0 7 * * 1"
 
+# Read-only token by default; the analyze job's own permissions block below
+# replaces this one with what CodeQL needs.
+permissions:
+  contents: read
+
+# Actions are pinned to full commit SHAs; the trailing comment names the release
+# the SHA belongs to. Dependabot (.github/dependabot.yml) bumps both together.
 jobs:
   analyze:
     name: Analyze (javascript)
     runs-on: ubuntu-latest
+    # About 3x the slowest green run (106 s), floored at 10 minutes, instead of
+    # GitHub's 6-hour default.
+    timeout-minutes: 10
 
     permissions:
-      actions: read
+      actions: read # the action reads this run's workflow path from the Actions API
       contents: read
-      security-events: write
+      security-events: write # upload the results to code scanning
 
     strategy:
       fail-fast: false
@@ -27,18 +37,18 @@ jobs:
         language: ["javascript"]
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
 
       - name: Initialize CodeQL
-        uses: github/codeql-action/init@v4
+        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934  # v4.39.5
         with:
           languages: ${{ matrix.language }}
 
       # No build step — this is a static site. Autobuild is a no-op but harmless.
       - name: Autobuild
-        uses: github/codeql-action/autobuild@v4
+        uses: github/codeql-action/autobuild@915412ff23e8b7659517e607487dbeae018f2934  # v4.39.5
 
       - name: Perform CodeQL Analysis
-        uses: github/codeql-action/analyze@v4
+        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934  # v4.39.5
         with:
           category: "/language:${{ matrix.language }}"

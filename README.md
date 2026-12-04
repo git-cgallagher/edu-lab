@@ -118,7 +118,7 @@ edu-lab/
 │   ├── workflows/
 │   │   ├── ci.yml      # No-build syntax check + OIDC deploy on push-to-main
 │   │   └── codeql.yml  # CodeQL security scanning
-│   └── dependabot.yml
+│   └── dependabot.yml  # Monthly grouped Actions bumps (SHA pins) + weekly Terraform
 │
 ├── DEPLOY.md
 ├── LICENSE
@@ -143,6 +143,11 @@ See **[DEPLOY.md](DEPLOY.md)** for the full, copy-pasteable runbook:
 2. Add the ACM validation + site CNAME records to Cloudflare (managed as code in `mountain-infra/terraform/cloudflare`)
 3. Set the edu-lab repo **Variables** (`AWS_ACCOUNT_ID`, `S3_BUCKET`, `CLOUDFRONT_ID`, `AWS_REGION`) from `terraform output`
 4. Merge a PR into `main` — CI deploys automatically via OIDC (direct pushes to `main` are blocked by the "main protection" ruleset)
+
+The workflows pin every action to a full commit SHA (Dependabot bumps them
+monthly in one PR), give each job a read-only token unless it needs more (the
+deploy job adds `id-token: write` for OIDC, CodeQL `security-events: write`),
+and stop any job after 10 minutes.
 
 ---
 

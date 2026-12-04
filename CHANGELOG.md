@@ -6,6 +6,19 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 ## [Unreleased]
 
 ### Changed
+- **CI hardening.** Every action in `ci.yml` and `codeql.yml` is pinned to a
+  full commit SHA with a `# vX.Y.Z` comment. The SHAs are the commits the major
+  tags named on 2026-12-04 (`actions/checkout` v7.0.1, `actions/setup-node`
+  v7.2.0, `aws-actions/configure-aws-credentials` v6.3.2, `github/codeql-action`
+  v4.39.5), so pinning changes no code: a run that day ran the same commits.
+  Both workflows now set `permissions: contents: read` at workflow level; the
+  deploy job keeps its own `id-token: write` + `contents: read`, and CodeQL's
+  job keeps `actions: read`, `contents: read` and `security-events: write`.
+  Every job has `timeout-minutes: 10` instead of GitHub's 6-hour default
+  (slowest green runs: `Build & Test` 13 s, deploy 16 s, CodeQL 106 s).
+  Dependabot's GitHub Actions updates are now monthly and grouped into one PR;
+  Terraform's stay weekly. This brings the workflows up to the workspace's
+  public-repo baseline (`~/Code/AGENTS.md`).
 - **`main` is protected by the repo ruleset "main protection"** (id `26118885`,
   2026-10-29). It has no bypass, not even for the owner. Changes land only
   through a PR, which needs 0 approvals and a passing `Build & Test` check.
