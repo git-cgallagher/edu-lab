@@ -1,5 +1,8 @@
-# Dependabot — weekly dependency updates for edu-lab.
-# Covers GitHub Actions and Terraform.
+# Dependabot — dependency updates for edu-lab.
+# Covers GitHub Actions (monthly, one grouped PR) and Terraform (weekly).
+#
+# The workflows pin every action to a full commit SHA with a `# vX.Y.Z`
+# comment; Dependabot updates the SHA and the comment together.
 #
 # npm is intentionally OMITTED: this is a no-build site with no package.json,
 # and Dependabot does NOT skip ecosystems with a missing manifest — it fails
@@ -10,11 +13,14 @@
 # this file.)
 version: 2
 updates:
-  # GitHub Actions used in .github/workflows/
+  # GitHub Actions used in .github/workflows/ — monthly, all in one PR.
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
+    groups:
+      actions:
+        patterns: ["*"]
     labels:
       - "dependencies"
       - "github-actions"
