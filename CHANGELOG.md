@@ -5,6 +5,11 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Security
+- **The GitHub deploy role carries the account's permissions boundary** (aws-account-baseline#47, 2026-12-28).
+  Apply this after PR 56, on its own: in one update the
+  provider changes trust and description before it sets the boundary, so combining them fails.
+
 ### Changed
 - **CI hardening.** Every action in `ci.yml` and `codeql.yml` is pinned to a
   full commit SHA with a `# vX.Y.Z` comment. The SHAs are the commits the major

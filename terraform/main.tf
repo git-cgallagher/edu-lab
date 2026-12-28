@@ -48,6 +48,14 @@ provider "aws" {
 
 data "aws_caller_identity" "current" {}
 
+# Every role in this stack carries this permissions boundary, owned by
+# aws-account-baseline (terraform/bootstrap.tf). The exec role can only create, or change the
+# policies, trust or description of, one that does (aws-account-baseline#47). Built as a string
+# because the exec role may not read the boundary: a data "aws_iam_policy" lookup is denied.
+locals {
+  permissions_boundary_arn = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:policy/appalachiancloud-boundary"
+}
+
 ###############################################################################
 # S3 — private origin bucket (public access fully blocked)
 ###############################################################################
@@ -286,8 +294,9 @@ data "aws_iam_policy_document" "github_assume_role" {
 }
 
 resource "aws_iam_role" "github_deploy" {
-  name               = "appalachiancloud-edulab-github-deploy"
-  assume_role_policy = data.aws_iam_policy_document.github_assume_role.json
+  name                 = "appalachiancloud-edulab-github-deploy"
+  assume_role_policy   = data.aws_iam_policy_document.github_assume_role.json
+  permissions_boundary = local.permissions_boundary_arn
 }
 
 # Least-privilege deploy policy: S3 sync to the bucket + CloudFront invalidation.
