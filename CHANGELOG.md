@@ -20,6 +20,12 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
   `.claude/` files. It didn't: `aws s3 sync --delete` skips excluded paths. The
   note now says so, and the certificate's validity date is current.
 
+### Security
+- **The two leftover `.claude/` files are deleted from S3 by the deploy**
+  (`ci.yml`): `/.claude/settings.json` and `/.claude/hooks/guardrail.py`, only
+  those two keys. The bucket is versioned, so this adds a delete marker and the
+  old versions stay in the (private) bucket.
+
 ### Added
 - **Generator tests** (`tests/generators.test.js`), run in CI by Node's built-in
   test runner. They cover the two worksheet fixes above.

@@ -153,6 +153,19 @@ jobs:
               --content-type "text/html"
           done
 
+      # One-off cleanup (approved 2026-12-28): two internal files were uploaded
+      # before `.claude/*` was excluded, and --delete skips excluded paths, so
+      # they stayed public. Deletes exactly these two keys, and only while they
+      # exist (the bucket is versioned, so each blind delete would add another
+      # delete marker). Safe to remove once both URLs return the site's HTML.
+      - name: Remove leftover .claude files from S3
+        run: |
+          for key in .claude/settings.json .claude/hooks/guardrail.py; do
+            if aws s3 ls "s3://${{ vars.S3_BUCKET }}/$key"; then
+              aws s3 rm "s3://${{ vars.S3_BUCKET }}/$key"
+            fi
+          done
+
       - name: Invalidate CloudFront cache
         run: |
           aws cloudfront create-invalidation \
