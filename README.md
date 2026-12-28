@@ -87,11 +87,10 @@ python3 -m http.server 8000
 # then visit http://localhost:8000
 ```
 
-If a `package.json` with tests is present, you can also run:
+Run the generator tests (Node 22, nothing to install):
 
 ```bash
-npm install   # only if package.json exists
-npm test      # optional unit tests
+node --test "tests/*.test.js"
 ```
 
 ---

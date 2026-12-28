@@ -49,20 +49,32 @@ const G = (opt)=>Number(opt.grade);
 // distinct problems is tiny (e.g. K addition, operands 0–5, has only 21). TYPE_META asks
 // for 48, which previously produced ~40% duplicates because dedup was disabled below G2.
 // We now cap the target to the distinct-problem space for those grades so the sheet fills
-// with unique problems instead of padding with repeats. Higher grades are unaffected
-// (their operand space dwarfs any requested count, so the cap never bites).
+// with unique problems instead of padding with repeats.
+//
+// G2+ honors the requested count instead. 1×1 digits has only 45 distinct pairs, fewer than
+// the default 48, so once every pair has been used `seen` is cleared and a new round starts.
+// Repeats therefore appear only after the whole pool, and addition and multiplication turn
+// them around (3 + 5, then 5 + 3). The larger digit formats never run out.
 function tri(n){ return (n+1)*(n+2)/2; } // # of unordered pairs {a,b} with 0<=a,b<=n
+// # of distinct unordered operand pairs; digit ranges are either identical or disjoint
+function pairPool(r1,r2){
+  const n1=r1.max-r1.min+1, n2=r2.max-r2.min+1;
+  return r1.min===r2.min ? n1*(n1+1)/2 : n1*n2;
+}
 function genAddition(R, opt){
-  const g=G(opt); const probs=[], seen=new Set(); const [r1,r2]=digitRange(opt.digits);
+  const g=G(opt); const probs=[], seen=new Set(), shown=new Map(); const [r1,r2]=digitRange(opt.digits);
   const cap = g===0?5 : g===1?10 : null;             // K within 5, G1 within 10
   const count = cap===null ? opt.count : Math.min(opt.count, tri(cap));
+  const pool = cap===null ? pairPool(r1,r2) : tri(cap);
   let guard=0;
   while(probs.length<count && guard++<count*60){
     let a,b;
     if(cap===null){ a=R.int(r1.min,r1.max); b=R.int(r2.min,r2.max); }
     else { a=R.int(0,cap); b=R.int(0,cap); }
     const k=a<b?a+'+'+b:b+'+'+a;
+    if(seen.size===pool)seen.clear();
     if(seen.has(k))continue; seen.add(k);
+    if(shown.get(k)===a)[a,b]=[b,a]; shown.set(k,a);  // a repeat comes back turned around
     probs.push({a,b,op:'+',answer:a+b});
   } return probs;
 }
@@ -70,24 +82,31 @@ function genSubtraction(R, opt){
   const g=G(opt); const probs=[], seen=new Set(); const [r1,r2]=digitRange(opt.digits);
   const cap = g===0?10 : g===1?20 : null;            // K within 10, G1 within 20 (minuend)
   const count = cap===null ? opt.count : Math.min(opt.count, tri(cap)); // pairs 0<=b<=a<=cap
+  const noZero = cap===null && opt.difficulty==='easy';                 // G2+ easy: skip trivial n − n = 0
+  const pool = cap!==null ? tri(cap)
+    : pairPool(r1,r2) - (noZero&&r1.min===r2.min ? r1.max-r1.min+1 : 0);
   let guard=0;
   while(probs.length<count && guard++<count*60){
     let a,b;
     if(cap===null){
       a=R.int(r1.min,r1.max); b=R.int(r2.min,r2.max); if(a<b)[a,b]=[b,a];
-      if(opt.difficulty==='easy'&&a===b)continue;    // G2+ easy: skip trivial n − n = 0
+      if(noZero&&a===b)continue;
     } else { a=R.int(0,cap); b=R.int(0,a); }
     const k=a+'-'+b;
+    if(seen.size===pool)seen.clear();
     if(seen.has(k))continue; seen.add(k);
     probs.push({a,b,op:'−',answer:a-b});
   } return probs;
 }
 function genMultiplication(R, opt){
-  const probs=[], seen=new Set(); let [r1,r2]=digitRange(opt.digits); let guard=0;
+  const probs=[], seen=new Set(), shown=new Map(); let [r1,r2]=digitRange(opt.digits); let guard=0;
+  const pool=pairPool(r1,r2);
   while(probs.length<opt.count && guard++<opt.count*60){
     let a=R.int(r1.min,r1.max), b=R.int(r2.min,r2.max);
     if(G(opt)<=2){ if(r2.max<=9)b=R.int(opt.difficulty==='easy'?0:1,opt.difficulty==='hard'?12:10); if(r1.max<=9)a=R.int(2,12); }
-    const k=a<b?a+'x'+b:b+'x'+a; if(seen.has(k))continue; seen.add(k);
+    const k=a<b?a+'x'+b:b+'x'+a; if(seen.size===pool)seen.clear();
+    if(seen.has(k))continue; seen.add(k);
+    if(shown.get(k)===a)[a,b]=[b,a]; shown.set(k,a);  // a repeat comes back turned around
     probs.push({a,b,op:'×',answer:a*b});
   } return probs;
 }
