@@ -5,10 +5,33 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Fixed
+- **"What comes next?" answer key** (`stem.js`): the letter pattern `S, U, W, Y`
+  had the answer `[`, because the fifth letter ran past Z. Letter patterns now
+  always end by Z. Only sheets that contained that pattern change.
+- **Short one-digit sheets** (`generator.js`): 1×1 addition, subtraction and
+  multiplication gave 45 problems when 48 were asked for (36 for easy
+  subtraction), because no more distinct problems exist. They now give the
+  number asked for: every problem appears once, then a second round starts,
+  with addition and multiplication turned around (3 + 5, then 5 + 3). The first
+  45 (or 36) problems for a given seed are unchanged. Kindergarten addition
+  still stops at its 21 distinct problems, by design.
+- **Docs:** `AGENTS.md` said the next deploy would purge the two public
+  `.claude/` files. It didn't: `aws s3 sync --delete` skips excluded paths. The
+  note now says so, and the certificate's validity date is current.
+
 ### Security
 - **The GitHub deploy role carries the account's permissions boundary** (aws-account-baseline#47, 2026-12-28).
   Apply this after PR 56, on its own: in one update the
   provider changes trust and description before it sets the boundary, so combining them fails.
+- **The two leftover `.claude/` files are deleted from S3 by the deploy**
+  (`ci.yml`): `/.claude/settings.json` and `/.claude/hooks/guardrail.py`, only
+  those two keys. The bucket is versioned, so this adds a delete marker and the
+  old versions stay in the (private) bucket.
+
+### Added
+- **Generator tests** (`tests/generators.test.js`), run in CI by Node's built-in
+  test runner. They cover the two worksheet fixes above.
 
 ### Changed
 - **CI hardening.** Every action in `ci.yml` and `codeql.yml` is pinned to a
@@ -190,8 +213,9 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 ### Security
 - **Internal `.claude/` files no longer published** — the S3 sync in `ci.yml`
   now excludes `.claude/*`, so `/.claude/settings.json` and
-  `/.claude/hooks/guardrail.py` are no longer served publicly. The existing
-  `--delete` purges the already-uploaded copies on the next deploy to `main`.
+  `/.claude/hooks/guardrail.py` are no longer served publicly. (Corrected
+  2026-12-28: this entry said `--delete` would purge the copies already uploaded.
+  It skips excluded paths, so they stayed public.)
 - **User-entered worksheet title rendered via `textContent`** (`app.js
   renderHeader`) — defense in depth against HTML injection through the Title
   field (the CSP already blocks inline scripts; the ANSWER KEY badge stays

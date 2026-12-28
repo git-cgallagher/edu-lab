@@ -187,6 +187,7 @@
         seq = sc.join(' '); ans = tri[2]; key = 'sabc' + tri.join('');
       } else if (kind === 'letterStep') {
         var ls = R.int(0, 18), lstep = R.int(1, 2);
+        ls = Math.min(ls, 25 - 4 * lstep);        // the answer is the 5th letter; keep it <= Z
         var la = [0, 1, 2, 3].map(function (i) { return String.fromCharCode(65 + ls + i * lstep); });
         seq = la.join(', '); ans = String.fromCharCode(65 + ls + 4 * lstep); key = 'ls' + ls + lstep;
       } else { // letterAB
