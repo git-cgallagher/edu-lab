@@ -67,6 +67,11 @@ jobs:
             echo "No .js files found to check."
           fi
 
+      # Generator tests use Node's built-in runner, so they need no package.json
+      # (which the deploy would publish) and no install step.
+      - name: Generator tests (node --test)
+        run: node --test "tests/*.test.js"
+
       # Optional unit tests: only run if a package.json with a test script exists.
       - name: Run unit tests (if present)
         run: |

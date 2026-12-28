@@ -223,7 +223,7 @@ git push -u origin main
 
 Every push to `main` (the first push, then each merged PR) triggers `.github/workflows/ci.yml`:
 
-1. **build-test** — `node --check` on every JS file (+ optional `npm test`).
+1. **build-test** — `node --check` on every JS file, then the generator tests (`node --test "tests/*.test.js"`).
 2. **deploy** — assumes `appalachiancloud-edulab-github-deploy` via OIDC,
    `aws s3 sync`s the static files to the bucket, and invalidates CloudFront.
 
